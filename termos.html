@@ -4,17 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Termos e Condições — História Musical</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="landing.css">
   <style>
     .legal-container {
       max-width: 800px;
-      margin: 80px auto;
+      margin: clamp(34px, 5vw, 70px) auto;
       padding: 0 24px;
     }
     .legal-content h1 {
+      font-family: var(--serif);
+      letter-spacing: -.045em;
+      line-height: 1.12;
       font-size: clamp(2rem, 5vw, 3rem);
       margin-bottom: 0.5rem;
     }
@@ -54,15 +55,11 @@
 </head>
 <body>
   <header class="site-header">
-    <a href="index.html#inicio" class="brand">
-      <span class="brand-mark">♪</span>
-      <span>História Musical</span>
-    </a>
-    <a class="header-cta" href="index.html">Criar minha música</a>
+    <a class="brand" href="/"><img src="favicon.svg" width="38" height="38" alt="" />História Musical</a>
   </header>
 
   <main class="legal-container">
-    <a href="index.html" class="back-link">← Voltar para o início</a>
+    <a href="/" class="back-link">← Voltar para o início</a>
     
     <article class="legal-content">
       <h1>Termos e Condições</h1>
@@ -121,7 +118,7 @@
       <p>A História Musical não garante resultados emocionais específicos, reações pessoais ou interpretações subjetivas dos homenageados.</p>
       <p>O serviço é fornecido de forma artística e personalizada, podendo haver diferenças de expectativa entre cliente e resultado final.</p>
 
-      <h2>9. Privacidade</h2>
+      <h2 id="privacidade">9. Privacidade</h2>
       <p>As informações enviadas pelos clientes são utilizadas exclusivamente para produção, comunicação e entrega dos pedidos.</p>
       <p>Não comercializamos dados pessoais.</p>
 
@@ -140,13 +137,9 @@
   </main>
 
   <footer class="footer">
-    <div style="display: flex; flex-direction: column; gap: 4px;">
-      <span>História Musical</span>
-      <a href="termos.html" style="font-size: 0.75rem; opacity: 0.7; text-decoration: underline;">Termos e Condições</a>
-    </div>
-    <span>Feito com amor ❤️</span>
+    <a class="brand" href="/"><img src="favicon.svg" width="28" height="28" alt="" />História Musical</a>
+    <a href="/">Criar minha música</a>
+    <a href="mailto:contato@hmusical.com.br">Contato</a>
   </footer>
-
-  <script src="script.js"></script>
 </body>
 </html>

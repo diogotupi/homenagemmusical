@@ -5,70 +5,105 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description"
-    content="Crie sua música personalizada em minutos com IA. Ouça a prévia grátis e faça o download das duas versões em MP3." />
-  <title>História Musical | Geração instantânea</title>
+    content="Transforme uma lembrança em música com IA. Ouça as prévias grátis, sem cartão. Se gostar, baixe as versões completas em MP3 por R$ 19,00." />
+  <title>História Musical | Crie sua música e ouça grátis</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://use.typekit.net/xva0ahr.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="preload" href="assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="landing.css" />
 </head>
 
-<body class="landing-page">
-  <header class="site-header site-header--minimal">
-    <a class="brand" href="#inicio" aria-label="História Musical">
-      <span class="brand-mark">♪</span>
-      <span>História Musical</span>
-    </a>
+<body class="landing-page" id="inicio">
+  <header class="site-header">
+    <nav aria-label="Navegação principal">
+      <button type="button" class="nav-action" id="showHow" aria-haspopup="dialog" aria-label="Como funciona">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg>
+        <span>Como funciona</span>
+      </button>
+      <a class="brand" href="#inicio">
+        <img src="favicon.svg" width="38" height="38" alt="" />
+        História Musical
+      </a>
+      <a class="nav-action" href="#duvidas" aria-label="Ajuda e contato">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v4m-2 3v1a2 2 0 0 1-2 2h-4"/><rect x="3" y="11" width="4.5" height="7" rx="2"/><rect x="16.5" y="11" width="4.5" height="7" rx="2"/></svg>
+        <span>Ajuda e contato</span>
+      </a>
+    </nav>
   </header>
 
-  <main class="landing-shell" id="inicio">
+  <main class="landing-shell">
     <header class="landing-hero">
-      <h1 class="landing-hero__title">Veja sua história <span>virar música</span></h1>
+      <h1 class="landing-hero__title">Veja sua história <em>virar música<svg viewBox="0 0 266 12" aria-hidden="true" preserveAspectRatio="none"><path d="M1 10Q107-8 262 5Q268 7 262 9Q132 1 3 12Z"/></svg></em></h1>
+      <p>Conte uma lembrança e escolha o estilo. A IA cria a letra, a voz e a melodia.</p>
     </header>
 
-    <section class="landing-tool music-playground music-playground--landing" id="gerador-instantaneo"
+    <section class="landing-tool" id="gerador-instantaneo"
       aria-label="Gerador de música">
       <div class="music-playground__wrap">
-        <div class="landing-card music-playground__card">
-          <form id="aiGeneratorForm" class="music-playground__form landing-form">
+        <div class="generator-stage">
+          <div class="keepsake memory" aria-hidden="true">
+            <img src="assets/lembranca.webp" width="640" height="640" alt="" />
+          </div>
+          <div class="keepsake record" aria-hidden="true">
+            <img src="assets/disco.webp" width="768" height="512" alt="" />
+          </div>
+          <form id="aiGeneratorForm" class="landing-form">
             <div class="landing-form__field">
               <div class="landing-form__label-row">
-                <label for="promptHistoria">Sua história</label>
+                <label for="promptHistoria">
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.4 4.1a5.4 5.4 0 0 0-7.6 0l-.8.9-.8-.9a5.4 5.4 0 0 0-7.6 7.7L12 20l8.4-8.2a5.4 5.4 0 0 0 0-7.7Z"/></svg>
+                  Sua história
+                </label>
                 <span id="historiaContador" class="char-counter"></span>
               </div>
               <textarea id="promptHistoria" name="historia" maxlength="3000" rows="4" required spellcheck="true"
                 aria-describedby="historiaContador"
-                placeholder="Ex.: Dona Maria e José, 42 anos juntos, lasanha de domingo com os netos, muito amor na família…"></textarea>
+                placeholder="Quero homenagear minha mãe, a Dona Tereza. Ela canta enquanto faz o almoço de domingo…"></textarea>
             </div>
             <div class="landing-form__field">
-              <label for="promptEstilo">Estilo musical</label>
+              <label for="promptEstilo">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17.5V5l12-2v12.5M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></svg>
+                Estilo musical
+              </label>
               <input type="text" id="promptEstilo" name="estilo" maxlength="120" required spellcheck="true"
-                placeholder="Ex.: sertanejo romântico moderno, vocal feminino, emocionante" />
+                placeholder="Escreva ou escolha abaixo" />
+              <div class="genre-options" role="group" aria-label="Sugestões de estilo">
+                <button type="button" aria-pressed="false">Sertanejo</button>
+                <button type="button" aria-pressed="false">MPB</button>
+                <button type="button" aria-pressed="false">Gospel</button>
+                <button type="button" aria-pressed="false">Pop</button>
+                <button type="button" aria-pressed="false">Pagode</button>
+                <button type="button" aria-pressed="false">Forró</button>
+              </div>
             </div>
-            <button type="submit" class="button primary music-playground__submit" id="btnGerarIA">GERAR GRÁTIS</button>
+            <div class="form-action">
+              <button type="submit" class="primary-action" id="btnGerarIA">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12M10 2v20m4-15v10m4-12v14m4-9v4"/></svg>
+                <span>Gerar prévias grátis</span>
+              </button>
+              <p>Ouça sem cartão. Download opcional por <strong>R$ 19,00</strong>.</p>
+              <p id="generatorError" class="error" role="alert" hidden></p>
+            </div>
           </form>
         </div>
 
         <div id="aiLoading" class="music-playground__loading" hidden role="status" aria-live="polite">
           <div class="music-playground__spinner" aria-hidden="true"></div>
           <div class="music-playground__loading-copy">
-            <p>Produzindo sua música…</p>
-            <p class="music-playground__loading-warn">Fique a vontade!</p>
-            <p>Vai levar 2 ou 3 minutinhos</p>
-            <p class="music-playground__loading-hint">Volte aqui daqui a pouco para ver o resultado. Não feche essa aba</p>
+            <p><strong>Criando sua música…</strong></p>
+            <p>Isso pode levar alguns minutos. Deixe esta aba aberta para ouvir as prévias.</p>
           </div>
         </div>
 
-        <div id="aiResultArea" class="music-playground__result" style="display: none;">
+        <div id="aiResultArea" class="music-playground__result" hidden>
+          <h2 id="resultHeading">Sua música ficou pronta</h2>
           <p id="dualPreviewSubtitle" class="music-playground__result-note"></p>
 
           <div class="dual-preview" id="dualPreviewGrid">
             <div class="dual-preview__col">
               <article class="modern-player-card modern-player-card--a" id="wrapPlayerV1">
                 <div class="modern-player-card__ribbon">
-                  <span class="preview-badge">Preview 50%</span>
+                  <span class="preview-badge">Prévia de 50%</span>
                   <span class="modern-player-card__badge-label">Versão 1</span>
                 </div>
                 <h3 class="modern-player-card__title" id="aiSongTitleV1"></h3>
@@ -90,7 +125,7 @@
             <div class="dual-preview__col">
               <article class="modern-player-card modern-player-card--b modern-player-card--v2" id="wrapPlayerV2">
                 <div class="modern-player-card__ribbon">
-                  <span class="preview-badge">Preview 50%</span>
+                  <span class="preview-badge">Prévia de 50%</span>
                   <span class="modern-player-card__badge-label">Versão 2</span>
                 </div>
                 <h3 class="modern-player-card__title" id="aiSongTitleV2"></h3>
@@ -112,18 +147,17 @@
           </div>
 
           <p class="music-playground__save-note" role="note">
-            Por enquanto, não guardamos sua música nos nossos servidores.
-            Se quiser ficar com ela, este é um bom momento — o download abaixo é a forma de salvá-la.
+            Pagamento único, sem assinatura. Você recebe o link para baixar os arquivos em MP3 por e-mail.
           </p>
 
           <button class="music-playground__cta music-playground__buy" id="btnComprarIA" type="button">
-            <span class="music-playground__cta-main">Fazer o download</span>
-            <span class="music-playground__cta-sub">Das duas versões em MP3 · <strong>R$ 19,00</strong></span>
+            <span class="music-playground__cta-main">Comprar as duas versões</span>
+            <strong>R$ 19,00</strong>
           </button>
 
           <div id="emailStep" class="pay-email-step" hidden>
-            <p class="pay-chooser__title">Seu e-mail</p>
-            <p class="pay-chooser__hint">As músicas serão enviadas para este e-mail depois do pagamento. Confira se está certo.</p>
+            <p class="pay-chooser__title">Onde você quer receber a música?</p>
+            <p class="pay-chooser__hint">O link de download chega após a confirmação do pagamento de R$ 19,00.</p>
             <label class="pay-email-step__label" for="payEmailInput">E-mail</label>
             <input
               type="email"
@@ -136,7 +170,7 @@
               required
             />
             <p class="pay-email-step__error" id="payEmailError" hidden>Digite um e-mail válido.</p>
-            <button type="button" class="pay-email-step__continue" id="btnPayEmailContinue">Continuar</button>
+            <button type="button" class="pay-email-step__continue" id="btnPayEmailContinue">Escolher forma de pagamento</button>
             <button type="button" class="pay-chooser__back" id="btnPayEmailBack">Voltar</button>
           </div>
 
@@ -145,19 +179,19 @@
             <p class="pay-chooser__hint" id="payChooserHint">R$ 19,00 · escolha uma opção</p>
             <div class="pay-chooser__actions">
               <button type="button" class="pay-chooser__btn pay-chooser__btn--pix" id="btnPayPix">
-                PIX
-                <span>Mais fácil no celular</span>
+                Pix
+                <span>Via Mercado Pago</span>
               </button>
               <button type="button" class="pay-chooser__btn pay-chooser__btn--card" id="btnPayCard">
                 Cartão de crédito
-                <span>Paga no Stripe</span>
+                <span>Via Stripe</span>
               </button>
             </div>
             <button type="button" class="pay-chooser__back" id="btnPayChooserBack">Voltar</button>
           </div>
 
           <div id="pixPanel" class="pix-panel" hidden>
-            <p class="pix-panel__title">Pague com PIX</p>
+            <p class="pix-panel__title">Pix de R$ 19,00 via Mercado Pago</p>
             <p class="pix-panel__lead" id="pixPanelLead">Abra o banco, escolha PIX, cole o código e pague. Depois do pagamento, enviamos as músicas no seu e-mail.</p>
             <div class="pix-panel__qr-wrap">
               <img id="pixQrImg" class="pix-panel__qr" alt="QR Code PIX" width="220" height="220" />
@@ -168,20 +202,89 @@
           </div>
         </div>
       </div>
-      <p class="landing-contact">
-        Dúvidas?<br>
-        <a href="mailto:contato@hmusical.com.br">contato@hmusical.com.br</a>
-      </p>
+      <nav class="trust" aria-label="Segurança, pagamento e entrega">
+        <a href="#conexao" id="tlsBadge" hidden>
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#e1f3e8" d="M24 3C19 7 12 9 6 10v11c0 11 7 19 18 24 11-5 18-13 18-24V10C36 9 29 7 24 3Z"/>
+            <path d="M18 21v-3a6 6 0 0 1 12 0v3"/><rect x="15" y="21" width="18" height="13" rx="3" fill="#fff"/>
+            <path d="M24 26v3" stroke-width="3"/>
+          </svg>
+          <span><strong>Conexão segura</strong>Certificado SSL/TLS</span>
+        </a>
+        <a href="#pagamento">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="3" y="8" width="39" height="28" rx="5" fill="#e1f3e8"/>
+            <path d="M4 15h37M4 20h37M10 28h6"/><circle cx="35" cy="33" r="11" fill="#fff"/>
+            <path d="m30 33 3 3 6-7" stroke-width="2.6"/>
+          </svg>
+          <span><strong>Pagamento seguro</strong>Mercado Pago e Stripe</span>
+        </a>
+        <a href="#entrega">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="3" y="9" width="41" height="30" rx="5" fill="#e1f3e8"/>
+            <path d="m5 13 16 13a4 4 0 0 0 5 0l16-13M5 37l13-13"/>
+            <circle cx="36" cy="34" r="10" fill="#fff"/><path d="m32 34 3 3 5-6" stroke-width="2.6"/>
+          </svg>
+          <span><strong>Entrega por e-mail</strong>Download em MP3</span>
+        </a>
+      </nav>
+    </section>
+
+    <section class="help" id="duvidas" aria-labelledby="faq-title">
+      <div class="help-content">
+        <div class="help-intro">
+          <h2 id="faq-title">Dúvidas frequentes</h2>
+          <p>Quer falar com a gente?</p>
+          <a href="mailto:contato@hmusical.com.br">contato@hmusical.com.br</a>
+        </div>
+        <div class="questions">
+          <details id="preco">
+            <summary>Quanto custa criar e ouvir a música?</summary>
+            <p>Você pode criar e ouvir até metade de cada versão grátis, sem informar um cartão. Se gostar, o download das versões completas custa R$ 19,00 no total. É uma compra única, sem mensalidade.</p>
+          </details>
+          <details id="pagamento">
+            <summary>Como faço o pagamento?</summary>
+            <p>Depois de ouvir, informe o e-mail de entrega e escolha Pix ou cartão. O Mercado Pago processa o Pix. Para pagar com cartão, você vai para a página da Stripe e digita os dados lá.</p>
+          </details>
+          <details id="entrega">
+            <summary>Como recebo minha música?</summary>
+            <p>Após a confirmação do pagamento, você pode baixar os arquivos em MP3 e recebe os links no e-mail informado. Salve os arquivos no celular ou no computador, pois os links são temporários.</p>
+            <p>Se a mensagem não chegar, confira a pasta de spam ou <a href="mailto:contato@hmusical.com.br">fale com a gente</a>.</p>
+          </details>
+          <details id="conexao">
+            <summary>Como conferir o certificado do site?</summary>
+            <p>Confira o endereço <a href="https://hmusical.com.br/">https://hmusical.com.br</a>. O HTTPS usa um certificado digital para proteger os dados em trânsito entre o navegador e o site. Para verificar a conexão, abra as informações do site ao lado do endereço no navegador.</p>
+          </details>
+          <details id="privacidade">
+            <summary>Como vocês usam a minha história?</summary>
+            <p>A história e o estilo são enviados à plataforma de IA que gera a música. Usamos essas informações para criar as prévias e, se você comprar, entregar o pedido. Inclua apenas detalhes que tenha autorização para compartilhar e evite dados sensíveis.</p>
+            <p>Veja os <a href="termos.html#privacidade">termos e informações sobre privacidade</a>.</p>
+          </details>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="footer footer--landing">
-    <div class="footer__col">
-      <span>História Musical</span>
-      <a href="termos.html" class="footer__link">Termos e Condições</a>
-    </div>
-    <span>Feito com amor ❤️</span>
+  <footer class="footer">
+    <a class="brand" href="#inicio"><img src="favicon.svg" width="28" height="28" alt="" />História Musical</a>
+    <a href="termos.html">Termos e condições</a>
+    <a href="termos.html#privacidade">Privacidade</a>
   </footer>
+
+  <dialog id="howItWorks" aria-labelledby="how-title">
+    <button type="button" class="close-dialog" aria-label="Fechar">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+    <h2 id="how-title">Como funciona</h2>
+    <ol>
+      <li><strong>Conte sua história</strong>Inclua nomes, momentos e detalhes que só vocês conhecem. Escolha ou escreva um estilo musical.</li>
+      <li><strong>Ouça de graça</strong>A IA cria a música em alguns minutos. Ouça até metade de cada versão antes de escolher se quer comprar.</li>
+      <li><strong>Guarde a música</strong>Por R$ 19,00, baixe as versões completas em MP3. Pague uma única vez por Pix ou cartão e receba os links por e-mail.</li>
+    </ol>
+    <div>
+      <button type="button" class="primary-action" id="startStory">Contar minha história</button>
+    </div>
+  </dialog>
 
   <script>
     (function () {
@@ -192,6 +295,41 @@
       const historiaContador = document.getElementById('historiaContador');
       const estiloEl = document.getElementById('promptEstilo');
       const btnComprar = document.getElementById('btnComprarIA');
+
+      const btnGerar = document.getElementById('btnGerarIA');
+      const generatorError = document.getElementById('generatorError');
+      const how = document.getElementById('howItWorks');
+      const genres = document.querySelectorAll('.genre-options button');
+
+      document.getElementById('showHow').onclick = () => how.showModal();
+      how.querySelector('.close-dialog').onclick = () => how.close();
+      document.getElementById('startStory').onclick = () => {
+        how.close();
+        historiaEl.focus();
+      };
+
+      document.getElementById('tlsBadge').hidden = location.protocol !== 'https:' || !window.isSecureContext;
+      document.querySelectorAll('.trust a').forEach((link) => {
+        link.addEventListener('click', () => {
+          document.querySelector(link.hash).open = true;
+        });
+      });
+
+      function syncGenres() {
+        const selected = estiloEl.value.trim().toLowerCase();
+        genres.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.textContent.toLowerCase() === selected));
+        });
+      }
+
+      genres.forEach((button) => {
+        button.onclick = () => {
+          estiloEl.value = button.textContent;
+          syncGenres();
+        };
+      });
+      estiloEl.addEventListener('input', syncGenres);
+      window.addEventListener('pageshow', syncGenres);
 
       const limiteHistoria = historiaEl.maxLength.toLocaleString('pt-BR');
       function atualizarContadorHistoria() {
@@ -243,12 +381,10 @@
       let draggingSeek = null;
 
       function setBuyCta(twoVers) {
-        btnComprar.innerHTML = twoVers
-          ? `<span class="music-playground__cta-main">Fazer o download</span><span class="music-playground__cta-sub">Das duas versões em MP3 · <strong>R$ 19,00</strong></span>`
-          : `<span class="music-playground__cta-main">Fazer o download</span><span class="music-playground__cta-sub">MP3 completo · <strong>R$ 19,00</strong></span>`;
+        btnComprar.querySelector('.music-playground__cta-main').textContent = twoVers
+          ? 'Comprar as duas versões'
+          : 'Comprar a música completa';
       }
-
-      setBuyCta(true);
 
       function setPlayState(btn, playing) {
         btn.classList.toggle('is-playing', playing);
@@ -316,6 +452,7 @@
 
       function resetPreviews() {
         players.forEach((p, i) => {
+          p.audio.pause();
           const key = i === 0 ? 'v1' : 'v2';
           previewEnds[key] = Infinity;
           p.bar.style.width = '0%';
@@ -521,22 +658,16 @@
         );
       }
 
-      function applySongResult(data) {
+      function applySongResult(data, { scroll = true } = {}) {
         currentSong = data;
         const list = Array.isArray(data.tracks) ? data.tracks : [];
         const dualGrid = document.getElementById('dualPreviewGrid');
         if (dualGrid) dualGrid.classList.toggle('dual-preview--single', list.length < 2);
         setBuyCta(list.length > 1);
 
-        const tit = data.title ? String(data.title).trim() : '';
-        document.getElementById('dualPreviewSubtitle').textContent =
-          list.length > 1
-            ? tit
-              ? `Duas versões de «${tit}». Ouça até metade de cada prévia.`
-              : 'Duas versões criadas. Ouça até metade de cada prévia.'
-            : tit
-              ? `«${tit}» — ouça até metade da prévia.`
-              : 'Ouça até metade da prévia.';
+        document.getElementById('dualPreviewSubtitle').textContent = list.length > 1
+          ? 'Ouça metade de cada versão e decida se quer baixar as duas.'
+          : 'Ouça metade da música e decida se quer baixá-la.';
 
         players.forEach((spec, idx) => {
           const slot = list[idx];
@@ -550,14 +681,17 @@
         });
 
         aiLoading.hidden = true;
-        aiResult.style.display = 'block';
-        document.body.classList.add('landing-page--has-result');
-        aiResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        btnGerar.disabled = false;
+        aiResult.hidden = false;
+        showBuyButton();
+        if (scroll) aiResult.scrollIntoView({ block: 'nearest' });
         saveLastSong(data);
       }
 
-      async function fetchInstantStatus(songId) {
-        const url = `/api/instant-song-status/${encodeURIComponent(songId)}?t=${Date.now()}`;
+      async function fetchInstantStatus(songId, taskId) {
+        const query = new URLSearchParams({ t: Date.now() });
+        if (taskId) query.set('taskId', taskId);
+        const url = `/api/instant-song-status/${encodeURIComponent(songId)}?${query}`;
         const response = await fetch(url, { cache: 'no-store' });
         const data = await response.json().catch(() => ({}));
         if (response.status === 404) {
@@ -602,9 +736,17 @@
       }
 
       function showGeneratingUi() {
+        btnGerar.disabled = true;
+        generatorError.hidden = true;
         aiLoading.hidden = false;
-        aiResult.style.display = 'none';
-        document.body.classList.remove('landing-page--has-result');
+        aiResult.hidden = true;
+      }
+
+      function showGenerationError(message) {
+        aiLoading.hidden = true;
+        btnGerar.disabled = false;
+        generatorError.textContent = message;
+        generatorError.hidden = false;
       }
 
       async function resumePendingIfAny() {
@@ -627,6 +769,7 @@
           atualizarContadorHistoria();
         }
         if (pending.estilo) estiloEl.value = pending.estilo;
+        syncGenres();
 
         showGeneratingUi();
         try {
@@ -635,9 +778,7 @@
           applySongResult(data);
           return true;
         } catch (err) {
-          aiLoading.hidden = true;
-          console.error(err);
-          alert(err.message || 'Não foi possível recuperar a geração.');
+          showGenerationError(err.message || 'Não foi possível recuperar a geração.');
           return false;
         }
       }
@@ -652,9 +793,9 @@
         if (!saved?.songId) return;
 
         try {
-          const data = await fetchInstantStatus(saved.songId);
-          if (data.status === 'ready' && data.success) {
-            applySongResult(data);
+          const data = await fetchInstantStatus(saved.songId, saved.sunoTaskId);
+          if (aiLoading.hidden && !currentSong && data.status === 'ready' && data.success) {
+            applySongResult(data, { scroll: false });
           }
         } catch {
           /* ignora */
@@ -662,7 +803,7 @@
       }
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
+        if (document.visibilityState === 'visible' && !btnGerar.disabled) {
           resumePendingIfAny();
         }
       });
@@ -673,6 +814,7 @@
 
       aiForm.onsubmit = async (e) => {
         e.preventDefault();
+        if (btnGerar.disabled) return;
         resetPreviews();
         const payload = buildDescricaoPayload();
 
@@ -687,26 +829,14 @@
 
           const data = await response.json().catch(() => ({}));
 
-          if (response.status === 429) {
-            aiLoading.hidden = true;
-            alert((data.error || 'Limite de testes gratuitos.') + '');
-            return;
-          }
-
-          if (
-            !response.ok &&
-            response.status !== 202 &&
-            data.status !== 'processing'
-          ) {
-            aiLoading.hidden = true;
-            alert('Erro ao gerar música: ' + (data.error || response.statusText || 'Tente novamente.'));
+          if (!response.ok) {
+            showGenerationError(data.error || 'Não foi possível criar a música. Tente novamente.');
             return;
           }
 
           const songId = data.songId;
           if (!songId) {
-            aiLoading.hidden = true;
-            alert('Resposta inválida do servidor.');
+            showGenerationError('Não foi possível iniciar a geração. Tente novamente.');
             return;
           }
 
@@ -730,8 +860,7 @@
           applySongResult(ready);
         } catch (err) {
           console.error(err);
-          aiLoading.hidden = true;
-          alert(err.message || 'Erro de conexão. Se já gerou, atualize a página para recuperar.');
+          showGenerationError(err.message || 'Confira sua conexão e atualize a página para recuperar a música.');
         }
       };
 
@@ -956,7 +1085,7 @@
 
       btnComprar.onclick = () => {
         if (!currentSong?.songId) {
-          alert('Gere uma preview antes de fazer o download.');
+          alert('Gere uma prévia antes de fazer o download.');
           return;
         }
         showEmailStep();
