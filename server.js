@@ -500,19 +500,11 @@ function sunoTracksFromPayload(data) {
   return out.slice(0, 2);
 }
 
-/** No modo não-custom, até 2 faixas por tarefa. Esperamos SUCCESS para recuperar todas. */
-const SUNO_SIMPLE_PROMPT_MAX = 500;
+const SUNO_MODEL = cleanText(process.env.SUNO_MODEL) || "V6_1";
+const SUNO_SIMPLE_PROMPT_MAX = 3000;
+const SUNO_STYLE_MAX = 1000;
 
-/** Suno recebe um único prompt; história e estilo vêm separados do formulário. */
-function buildInstantDescricao(historia, estilo) {
-  const h = cleanText(historia);
-  const e = cleanText(estilo);
-  if (!h && !e) return "";
-  if (!e) return h;
-  if (!h) return `Estilo musical: ${e}`;
-  return `${h}\n\nEstilo musical: ${e}`;
-}
-
+/** Esperamos SUCCESS para recuperar as duas faixas da tarefa. */
 async function pollSunoUntilSuccessTracks(taskId, apiKey) {
   const base = cleanText(process.env.SUNO_API_BASE) || "https://api.sunoapi.org";
   const maxMs = 8 * 60 * 1000;
@@ -560,7 +552,7 @@ async function pollSunoUntilSuccessTracks(taskId, apiKey) {
   throw new Error("suno_timeout");
 }
 
-async function generateWithSuno(descricaoCliente) {
+async function generateWithSuno({ prompt, style }) {
   const apiKey = cleanText(process.env.SUNO_API_KEY);
   if (!apiKey) return null;
 
@@ -568,15 +560,8 @@ async function generateWithSuno(descricaoCliente) {
   const callBackUrl =
     cleanText(process.env.SUNO_CALLBACK_URL) ||
     `${cleanText(process.env.PUBLIC_SITE_URL) || "https://hmusical.com.br"}/api/suno-callback-ignore`;
-  /** V5_5 conforme lista da API (_ não ponto na string do modelo). */
-  const model = cleanText(process.env.SUNO_MODEL) || "V5_5";
-  const prompt = cleanText(descricaoCliente).slice(0, SUNO_SIMPLE_PROMPT_MAX);
 
-  /*
-   * customMode DESLIGADO: a documentação diz que a letra é gerada pela IA com base na ideia,
-   * e não cantada literalmente como acontecia em customMode (prompt = letra fixa).
-   * Limite 500 caracteres exigido nesse modo.
-   */
+  // No modo simples a IA cria a letra a partir da história. O estilo vai em campo próprio.
   const genResp = await fetch(`${base}/api/v1/generate`, {
     method: "POST",
     headers: {
@@ -585,9 +570,10 @@ async function generateWithSuno(descricaoCliente) {
     },
     body: JSON.stringify({
       prompt,
+      style,
       customMode: false,
       instrumental: false,
-      model,
+      model: SUNO_MODEL,
       callBackUrl,
     }),
   });
@@ -598,7 +584,7 @@ async function generateWithSuno(descricaoCliente) {
   }
 
   const tracks = await pollSunoUntilSuccessTracks(genJson.data.taskId, apiKey);
-  const fallbackTitle = instantTitleFromHistoria(descricaoCliente).slice(0, 100);
+  const fallbackTitle = instantTitleFromHistoria(prompt);
   return {
     taskId: cleanText(genJson.data.taskId),
     tracks: tracks.map((t, i) => ({
@@ -1492,7 +1478,7 @@ async function persistInstantSongRecord(songId, historia, trackList, previewToke
   });
 }
 
-async function executeInstantGenerationJob(songId, descricao, requestIp) {
+async function executeInstantGenerationJob(songId, { descricao, prompt, style }, requestIp) {
   const previewToken = randomBytes(32).toString("hex");
   try {
     const disk = await loadInstantSongRecord(songId);
@@ -1505,7 +1491,7 @@ async function executeInstantGenerationJob(songId, descricao, requestIp) {
     let trackPairs = [];
     let sunoTaskId = "";
 
-    const sunoResult = await generateWithSuno(descricao).catch((e) => {
+    const sunoResult = await generateWithSuno({ prompt, style }).catch((e) => {
       console.warn("Suno falhou ou indisponível, usando fallback de demonstração:", e?.message || e);
       return null;
     });
@@ -1635,32 +1621,37 @@ app.get("/api/instant-song-status/:songId", async (req, res) => {
 
 // Inicia geração em segundo plano (resposta imediata — não quebra se o celular fechar a aba).
 app.post("/api/generate-instant-song", async (req, res) => {
-  const historia = cleanText(req.body?.historia);
-  const estilo = cleanText(req.body?.estilo);
   const descricaoRaw = cleanText(req.body?.descricao ?? req.body?.prompt);
+  const prompt = descricaoRaw || cleanText(req.body?.historia);
+  const estilo = cleanText(req.body?.estilo ?? req.body?.style);
 
-  let descricao;
-  if (descricaoRaw) {
-    descricao = descricaoRaw;
-  } else {
-    if (!historia) {
-      return res.status(400).json({ error: "Conte sua história no primeiro campo." });
-    }
-    if (!estilo) {
-      return res.status(400).json({ error: "Informe o estilo musical no segundo campo." });
-    }
-    descricao = buildInstantDescricao(historia, estilo);
+  if (!prompt) {
+    return res.status(400).json({ error: "Conte sua história no primeiro campo." });
   }
+  if (!estilo && !descricaoRaw) {
+    return res.status(400).json({ error: "Informe o estilo musical no segundo campo." });
+  }
+  if (prompt.length > SUNO_SIMPLE_PROMPT_MAX) {
+    return res.status(400).json({
+      error: `Sua história pode ter até ${SUNO_SIMPLE_PROMPT_MAX.toLocaleString("pt-BR")} caracteres.`,
+    });
+  }
+  if (estilo.length > SUNO_STYLE_MAX) {
+    return res.status(400).json({
+      error: `O estilo musical pode ter até ${SUNO_STYLE_MAX.toLocaleString("pt-BR")} caracteres.`,
+    });
+  }
+
+  // Mantém o formato dos registros salvos e o mínimo já usado pelo formulário.
+  const descricao = descricaoRaw || `${prompt}\n\nEstilo musical: ${estilo}`;
   if (descricao.length < 40) {
     return res.status(400).json({
       error: "Para a IA criar bem a letra, escreva um pouco mais na história (mínimo 40 caracteres no total).",
     });
   }
-  if (descricao.length > SUNO_SIMPLE_PROMPT_MAX) {
-    return res.status(400).json({
-      error: `Máximo de ${SUNO_SIMPLE_PROMPT_MAX} caracteres neste modo (pedido oficial da Suno API).`,
-    });
-  }
+
+  // Clientes antigos enviavam somente descricao ou prompt. A V6.1 exige um estilo ou anexo.
+  const style = estilo || "Estilo livre";
 
   const requestIp = getInstantRequestIp(req);
   const byIp = await readInstantGenerationEventsByIp();
@@ -1682,7 +1673,7 @@ app.post("/api/generate-instant-song", async (req, res) => {
     await saveInstantSongProcessing(songId, descricao, previewToken);
 
     setImmediate(() => {
-      executeInstantGenerationJob(songId, descricao, requestIp).catch((err) => {
+      executeInstantGenerationJob(songId, { descricao, prompt, style }, requestIp).catch((err) => {
         console.error("[instant] Erro não tratado no job:", err);
       });
     });
@@ -1907,5 +1898,6 @@ app.listen(port, () => {
   console.log(`Servidor rodando na porta ${port}`);
   console.log(`[config] pedidos: ${ordersDir}`);
   console.log(`[config] SUNO_API_KEY: ${sunoOk ? "configurada" : "ausente (modo demo local)"}`);
+  console.log(`[config] SUNO_MODEL: ${SUNO_MODEL}`);
   console.log(`[config] MERCADOPAGO PIX: ${mercadoPagoAccessToken ? "configurado" : "ausente"}`);
 });

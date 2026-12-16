@@ -34,8 +34,12 @@
         <div class="landing-card music-playground__card">
           <form id="aiGeneratorForm" class="music-playground__form landing-form">
             <div class="landing-form__field">
-              <label for="promptHistoria">Sua história</label>
-              <textarea id="promptHistoria" name="historia" maxlength="420" rows="4" required spellcheck="true"
+              <div class="landing-form__label-row">
+                <label for="promptHistoria">Sua história</label>
+                <span id="historiaContador" class="char-counter"></span>
+              </div>
+              <textarea id="promptHistoria" name="historia" maxlength="3000" rows="4" required spellcheck="true"
+                aria-describedby="historiaContador"
                 placeholder="Ex.: Dona Maria e José, 42 anos juntos, lasanha de domingo com os netos, muito amor na família…"></textarea>
             </div>
             <div class="landing-form__field">
@@ -185,8 +189,19 @@
       const aiLoading = document.getElementById('aiLoading');
       const aiResult = document.getElementById('aiResultArea');
       const historiaEl = document.getElementById('promptHistoria');
+      const historiaContador = document.getElementById('historiaContador');
       const estiloEl = document.getElementById('promptEstilo');
       const btnComprar = document.getElementById('btnComprarIA');
+
+      const limiteHistoria = historiaEl.maxLength.toLocaleString('pt-BR');
+      function atualizarContadorHistoria() {
+        const total = historiaEl.value.length.toLocaleString('pt-BR');
+        historiaContador.textContent = `${total} / ${limiteHistoria} caracteres`;
+      }
+
+      historiaEl.addEventListener('input', atualizarContadorHistoria);
+      window.addEventListener('pageshow', atualizarContadorHistoria);
+      atualizarContadorHistoria();
 
       function buildDescricaoPayload() {
         const historia = historiaEl.value.trim();
@@ -607,7 +622,10 @@
           return false;
         }
 
-        if (pending.historia) historiaEl.value = pending.historia;
+        if (pending.historia) {
+          historiaEl.value = pending.historia;
+          atualizarContadorHistoria();
+        }
         if (pending.estilo) estiloEl.value = pending.estilo;
 
         showGeneratingUi();

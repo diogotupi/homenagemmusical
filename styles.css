@@ -1965,6 +1965,20 @@ body.landing-page .site-header--minimal .header-cta {
   text-align: left;
 }
 
+.landing-form__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+}
+
+.landing-form__label-row .char-counter {
+  margin-top: 0;
+  color: #635d57;
+  font-variant-numeric: tabular-nums;
+}
+
 .landing-form__field label {
   display: block;
   margin-bottom: 0.35rem;

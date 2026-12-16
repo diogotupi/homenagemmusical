@@ -8,6 +8,8 @@ services:
     envVars:
       - key: DATA_DIR
         value: /var/data
+      - key: SUNO_MODEL
+        value: V6_1
     disk:
       name: hmusical-data
       mountPath: /var/data
