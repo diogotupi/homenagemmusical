@@ -540,6 +540,103 @@ dialog li::before {
 }
 dialog li strong { display: block; color: var(--ink); margin-bottom: 4px; }
 
+/* Presente de Natal */
+.gift-banner {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 18px;
+  background: radial-gradient(ellipse 62% 180% at 50% 100%, #106451, #093f36);
+  color: #fffcf1;
+  font-size: .94rem;
+  font-weight: 550;
+  text-wrap: balance;
+  line-height: 1.35;
+}
+.gift-banner:focus-visible { outline-offset: -4px; outline-color: #ffdc8d; }
+.gift-banner strong { color: #ffe297; text-decoration: underline; text-underline-offset: 3px; }
+.gift-banner .icon { color: #ffe297; width: 17px; transition: transform .2s; }
+.gift-banner:hover .icon { transform: translateX(4px); }
+.gift-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 3px 3px #042e2970);
+  transform-origin: 50% 88%;
+  animation: gift-wiggle 2.9s ease-in-out infinite;
+}
+@keyframes gift-wiggle {
+  0%, 25%, 100% { transform: rotate(0); }
+  5%, 15% { transform: translateY(-2px) rotate(-10deg); }
+  10%, 20% { transform: rotate(9deg); }
+}
+body:has(#pixPanel:not([hidden])) .gift-banner { display: none; }
+.gift-checkout {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 14px;
+  padding: 8px 12px;
+  background: #fff6df;
+  color: #68431b;
+  border-radius: 12px;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.gift-checkout:hover { text-decoration: underline; }
+.gift-checkout svg { width: 28px; flex: none; }
+[data-price] { white-space: nowrap; }
+.gift-dialog {
+  width: min(420px, 100% - 28px);
+  text-align: center;
+  background: radial-gradient(ellipse 75% 50% at top, #ffebbd, transparent), #fffdf8;
+}
+.gift-dialog .close-dialog { top: 12px; right: 12px; background: transparent; }
+.gift-surprise { width: 118px; display: block; margin: -10px auto 14px; overflow: visible; }
+.gift-lid {
+  transform-origin: 32px 20px;
+  transform: translate(-9px, -31px) rotate(-16deg);
+  animation: gift-open .65s cubic-bezier(.22, 1.55, .5, .95);
+}
+.gift-stars { transform-origin: 32px 25px; animation: gift-sparkle .7s ease-out; }
+@keyframes gift-open {
+  0%, 17% { transform: translate(0) rotate(0); }
+}
+@keyframes gift-sparkle {
+  0%, 24% { opacity: 0; transform: scale(.2); }
+  75% { opacity: 1; transform: scale(1.16); }
+}
+.gift-dialog h2 { margin: auto; font-size: clamp(1.85rem, 7.5vw, 2.2rem); text-wrap: balance; }
+.gift-dialog h2 em { color: var(--teal); }
+.gift-dialog p { color: var(--muted); text-wrap: balance; margin-top: 14px; }
+.gift-dialog p strong { color: var(--deep); }
+.gift-ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin-top: 20px;
+  padding: 14px 8px;
+  background: #edf7ed;
+  border: 1px dashed #70ac8c;
+  border-radius: 12px;
+  color: var(--deep);
+}
+.gift-ticket strong { font-size: 1.23rem; letter-spacing: .06em; }
+.gift-ticket span { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; font-size: .86rem; }
+.gift-ticket .icon { width: 17px; stroke-width: 2.5; }
+.gift-deadline { font-size: .8rem; margin-bottom: 20px; }
+
+@media (max-width: 740px) {
+  .gift-banner { padding: 8px 12px; gap: 9px; font-size: .85rem; text-align: left; text-wrap: pretty; }
+  .gift-icon { width: 36px; height: 36px; }
+}
+
 @media (min-width: 971px) and (max-height: 835px) {
   .site-header nav { min-height: 64px; }
   .landing-hero { padding-top: 30px; }

@@ -10,10 +10,38 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preload" href="assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="landing.css" />
+  <link rel="stylesheet" href="landing.css?v=natal-2026" />
 </head>
 
 <body class="landing-page" id="inicio">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <g id="giftBox">
+        <rect x="9" y="27" width="46" height="32" rx="4" fill="#c83e32"/>
+        <path d="M12 33h40v21a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2Z" fill="#ed5943"/>
+        <path d="M27 29h10v30H27z" fill="#ffce63"/>
+        <path d="M28 33h3v23h-3z" fill="#ffea9f"/>
+        <path d="M9 29h46v6H9z" fill="#842518" opacity=".32"/>
+      </g>
+      <g id="giftLid">
+        <path d="M32 21C6 22 11-8 32 21Zm0 0C58 22 53-8 32 21Z" fill="none" stroke="#ffc75a" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="5" y="20" width="54" height="11" rx="3" fill="#ff7359"/>
+        <path d="M27 20h10v11H27Z" fill="#ffdf87"/>
+        <path d="M10 22h14m5 0h5" stroke="#fff0b7" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <path id="giftSpark" d="M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7" fill="#ffcd6b"/>
+    </defs>
+  </svg>
+  <button type="button" id="giftBanner" class="gift-banner" aria-haspopup="dialog" hidden>
+    <svg class="gift-icon" viewBox="0 0 64 64" aria-hidden="true">
+      <use href="#giftBox"/><use href="#giftLid"/>
+      <use href="#giftSpark" x="4" y="14"/><use href="#giftSpark" x="60" y="43"/>
+    </svg>
+    <span id="giftInvitation"><strong>Clique aqui</strong> e descubra se o Papai Noel deixou um presente pra você!</span>
+    <span id="giftOpened" hidden>Presente de Natal aplicado! <strong>Ver meu presente</strong></span>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+
   <header class="site-header">
     <nav aria-label="Navegação principal">
       <button type="button" class="nav-action" id="showHow" aria-haspopup="dialog" aria-label="Como funciona">
@@ -81,7 +109,7 @@
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12M10 2v20m4-15v10m4-12v14m4-9v4"/></svg>
                 <span>Gerar prévias grátis</span>
               </button>
-              <p>Ouça sem cartão. Download opcional por <strong>R$ 19,00</strong>.</p>
+              <p>Ouça sem cartão. Download opcional por <strong data-price>R$ 19,00</strong>.</p>
               <p id="generatorError" class="error" role="alert" hidden></p>
             </div>
           </form>
@@ -152,12 +180,12 @@
 
           <button class="music-playground__cta music-playground__buy" id="btnComprarIA" type="button">
             <span class="music-playground__cta-main">Comprar as duas versões</span>
-            <strong>R$ 19,00</strong>
+            <strong data-price>R$ 19,00</strong>
           </button>
 
           <div id="emailStep" class="pay-email-step" hidden>
             <p class="pay-chooser__title">Onde você quer receber a música?</p>
-            <p class="pay-chooser__hint">O link de download chega após a confirmação do pagamento de R$ 19,00.</p>
+            <p class="pay-chooser__hint">O link de download chega após a confirmação do pagamento de <strong data-price>R$ 19,00</strong>.</p>
             <label class="pay-email-step__label" for="payEmailInput">E-mail</label>
             <input
               type="email"
@@ -170,13 +198,18 @@
               required
             />
             <p class="pay-email-step__error" id="payEmailError" hidden>Digite um e-mail válido.</p>
+            <button type="button" class="gift-checkout" id="giftCheckout" aria-haspopup="dialog" hidden>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#giftBox"/><use href="#giftLid"/></svg>
+              <span>Abrir meu presente de Natal</span>
+            </button>
+            <p class="pay-email-step__error" id="giftExpired" role="alert" hidden>O presente de Natal expirou. Confira o novo valor antes de continuar.</p>
             <button type="button" class="pay-email-step__continue" id="btnPayEmailContinue">Escolher forma de pagamento</button>
             <button type="button" class="pay-chooser__back" id="btnPayEmailBack">Voltar</button>
           </div>
 
           <div id="payChooser" class="pay-chooser" hidden>
             <p class="pay-chooser__title">Como prefere pagar?</p>
-            <p class="pay-chooser__hint" id="payChooserHint">R$ 19,00 · escolha uma opção</p>
+            <p class="pay-chooser__hint"><strong data-price>R$ 19,00</strong> · <span id="payChooserHint">escolha uma opção</span></p>
             <div class="pay-chooser__actions">
               <button type="button" class="pay-chooser__btn pay-chooser__btn--pix" id="btnPayPix">
                 Pix
@@ -191,7 +224,7 @@
           </div>
 
           <div id="pixPanel" class="pix-panel" hidden>
-            <p class="pix-panel__title">Pix de R$ 19,00 via Mercado Pago</p>
+            <p class="pix-panel__title">Pix de <span id="pixAmount"></span> via Mercado Pago</p>
             <p class="pix-panel__lead" id="pixPanelLead">Abra o banco, escolha PIX, cole o código e pague. Depois do pagamento, enviamos as músicas no seu e-mail.</p>
             <div class="pix-panel__qr-wrap">
               <img id="pixQrImg" class="pix-panel__qr" alt="QR Code PIX" width="220" height="220" />
@@ -240,7 +273,7 @@
         <div class="questions">
           <details id="preco">
             <summary>Quanto custa criar e ouvir a música?</summary>
-            <p>Você pode criar e ouvir até metade de cada versão grátis, sem informar um cartão. Se gostar, o download das versões completas custa R$ 19,00 no total. É uma compra única, sem mensalidade.</p>
+            <p>Você pode criar e ouvir até metade de cada versão grátis, sem informar um cartão. Se gostar, o download das versões completas custa <span data-price>R$ 19,00</span> no total. É uma compra única, sem mensalidade.</p>
           </details>
           <details id="pagamento">
             <summary>Como faço o pagamento?</summary>
@@ -279,11 +312,37 @@
     <ol>
       <li><strong>Conte sua história</strong>Inclua nomes, momentos e detalhes que só vocês conhecem. Escolha ou escreva um estilo musical.</li>
       <li><strong>Ouça de graça</strong>A IA cria a música em alguns minutos. Ouça até metade de cada versão antes de escolher se quer comprar.</li>
-      <li><strong>Guarde a música</strong>Por R$ 19,00, baixe as versões completas em MP3. Pague uma única vez por Pix ou cartão e receba os links por e-mail.</li>
+      <li><strong>Guarde a música</strong>Por <span data-price>R$ 19,00</span>, baixe as versões completas em MP3. Pague uma única vez por Pix ou cartão e receba os links por e-mail.</li>
     </ol>
     <div>
       <button type="button" class="primary-action" id="startStory">Contar minha história</button>
     </div>
+  </dialog>
+
+  <dialog id="giftDialog" class="gift-dialog" aria-labelledby="giftTitle" aria-describedby="giftDetails">
+    <form method="dialog">
+      <button class="close-dialog" aria-label="Fechar presente">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+      <svg class="gift-surprise" viewBox="-20 -36 104 102" aria-hidden="true">
+        <use href="#giftBox"/>
+        <use class="gift-lid" href="#giftLid"/>
+        <g class="gift-stars">
+          <use href="#giftSpark" x="-5" y="22"/><use href="#giftSpark" x="71" y="1"/>
+          <use href="#giftSpark" x="28" y="13"/><use href="#giftSpark" x="65" y="39"/>
+          <path fill="#087460" d="M52 10v9a4.5 3 0 1 1-2-2.5V6l9-2v4z"/>
+          <circle cx="67" cy="21" r="2" fill="#ed5943"/><circle cx="-9" cy="6" r="2" fill="#087460"/>
+        </g>
+      </svg>
+      <h2 id="giftTitle">Você ganhou <em id="giftDiscount"></em> de desconto!</h2>
+      <p id="giftDetails">O download passou de <s id="giftOriginal"></s> para <strong data-price></strong> no Pix ou no cartão.</p>
+      <div class="gift-ticket">
+        <strong id="giftCode"></strong>
+        <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Cupom aplicado</span>
+      </div>
+      <p class="gift-deadline">Válido até 25/12/2026 às 23h59, horário de Brasília.</p>
+      <button type="submit" class="primary-action" autofocus>Continuar</button>
+    </form>
   </dialog>
 
   <script>
@@ -884,6 +943,79 @@
       let pixCopiaCola = '';
       let checkoutEmail = '';
 
+      const giftBanner = document.getElementById('giftBanner');
+      const giftCheckout = document.getElementById('giftCheckout');
+      const giftDialog = document.getElementById('giftDialog');
+      const giftExpired = document.getElementById('giftExpired');
+      const giftKey = 'presenteNatal2026';
+      const formatPrice = cents => 'R$ ' + (cents / 100).toFixed(2).replace('.', ',');
+      let gift = null;
+      let giftTimer;
+
+      function setCheckoutBusy(busy) {
+        for (const button of [btnPayCard, btnPayPix, btnPayChooserBack, btnPayEmailContinue, giftBanner, giftCheckout]) {
+          button.disabled = busy;
+        }
+      }
+
+      function expireGift() {
+        clearTimeout(giftTimer);
+        giftBanner.hidden = giftCheckout.hidden = true;
+        try { sessionStorage.removeItem(giftKey); } catch (_) {}
+        if (!gift) return;
+        giftDialog.close();
+        document.querySelectorAll('[data-price]').forEach(el => {
+          el.textContent = formatPrice(gift.valorOriginalCentavos);
+        });
+        gift = null;
+        giftExpired.hidden = false;
+        // Um Pix já emitido continua com o valor do pedido original.
+        if (!payChooser.hidden) showEmailStep();
+      }
+
+      async function loadGift(open, showDialog = false) {
+        if (open) setCheckoutBusy(true);
+        try {
+          const response = await fetch('/api/presente-natal' + (open ? '?abrir=1' : ''), { cache: 'no-store' });
+          if (!response.ok) throw new Error('Presente indisponível');
+          const data = await response.json();
+          if (!data.restanteMs) {
+            expireGift();
+            if (showDialog) alert('A promoção de Natal terminou.');
+            return;
+          }
+          clearTimeout(giftTimer);
+          giftTimer = setTimeout(expireGift, data.restanteMs);
+          giftBanner.hidden = giftCheckout.hidden = false;
+          if (!open) return;
+
+          gift = data;
+          try { sessionStorage.setItem(giftKey, '1'); } catch (_) {}
+          document.getElementById('giftInvitation').hidden = true;
+          document.getElementById('giftOpened').hidden = false;
+          document.getElementById('giftCode').textContent = gift.cupom;
+          document.getElementById('giftDiscount').textContent = gift.percentual + '%';
+          document.getElementById('giftOriginal').textContent = formatPrice(gift.valorOriginalCentavos);
+          giftCheckout.querySelector('span').textContent = 'Presente aplicado · Você economiza ' + formatPrice(gift.descontoCentavos);
+          document.querySelectorAll('[data-price]').forEach(el => {
+            el.textContent = formatPrice(gift.valorCentavos);
+          });
+          if (showDialog) giftDialog.showModal();
+        } catch {
+          if (open) {
+            giftBanner.hidden = giftCheckout.hidden = false;
+            alert('Não foi possível abrir o presente. Tente de novo antes de pagar.');
+          }
+        } finally {
+          if (open) setCheckoutBusy(false);
+        }
+      }
+
+      giftBanner.onclick = giftCheckout.onclick = () => loadGift(true, true);
+      let restoreGift = false;
+      try { restoreGift = sessionStorage.getItem(giftKey) === '1'; } catch (_) {}
+      loadGift(restoreGift);
+
       function isValidEmail(email) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/u.test(String(email || '').trim());
       }
@@ -925,14 +1057,15 @@
         if (payChooser) payChooser.hidden = false;
         if (payChooserHint) {
           payChooserHint.textContent = checkoutEmail
-            ? 'R$ 19,00 · as músicas vão para ' + checkoutEmail
-            : 'R$ 19,00 · escolha uma opção';
+            ? 'as músicas vão para ' + checkoutEmail
+            : 'escolha uma opção';
         }
       }
 
       function checkoutPayload() {
         return {
           plan: 'essencial',
+          cupom: gift?.cupom || '',
           clientData: {
             nome: 'Cliente',
             email: checkoutEmail,
@@ -955,8 +1088,7 @@
           showEmailStep();
           return;
         }
-        btnPayCard.disabled = true;
-        btnPayPix.disabled = true;
+        setCheckoutBusy(true);
         try {
           const response = await fetch('/create-checkout-session', {
             method: 'POST',
@@ -964,6 +1096,7 @@
             body: JSON.stringify(checkoutPayload()),
           });
           const data = await response.json();
+          if (data.code === 'expired_coupon') expireGift();
           if (data.url) {
             window.location.href = data.url;
             return;
@@ -973,8 +1106,7 @@
           console.error(err);
           alert('Erro ao conectar ao checkout.');
         } finally {
-          btnPayCard.disabled = false;
-          btnPayPix.disabled = false;
+          setCheckoutBusy(false);
         }
       }
 
@@ -1004,8 +1136,7 @@
           showEmailStep();
           return;
         }
-        btnPayCard.disabled = true;
-        btnPayPix.disabled = true;
+        setCheckoutBusy(true);
         if (pixStatus) pixStatus.textContent = 'Gerando PIX…';
         try {
           const response = await fetch('/api/create-pix-charge', {
@@ -1015,12 +1146,14 @@
           });
           const data = await response.json();
           if (!response.ok || !data.orderId) {
+            if (data.code === 'expired_coupon') expireGift();
             alert(data.error || 'Erro ao gerar PIX.');
             return;
           }
 
           pixCopiaCola = data.copiaCola || '';
           hideAllPaySteps();
+          document.getElementById('pixAmount').textContent = formatPrice(data.valorCentavos);
           if (pixPanel) pixPanel.hidden = false;
 
           if (pixPanelLead) {
@@ -1078,8 +1211,7 @@
           console.error(err);
           alert('Erro ao gerar PIX.');
         } finally {
-          btnPayCard.disabled = false;
-          btnPayPix.disabled = false;
+          setCheckoutBusy(false);
         }
       }
 
@@ -1128,7 +1260,8 @@
       if (btnPixBack) {
         btnPixBack.onclick = () => {
           stopPixPoll();
-          showPayChooser();
+          if (!giftExpired.hidden) showEmailStep();
+          else showPayChooser();
         };
       }
       if (btnPayCard) btnPayCard.onclick = () => startCardCheckout();

@@ -8,6 +8,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { mkdir, writeFile, readFile } from "fs/promises";
 import fileUpload from "express-fileupload";
+import { INSTANT_PRICE_CENTS, christmasGift, instantPrice } from "./instant-pricing.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -37,12 +38,12 @@ app.post("/webhook", express.raw({ type: "application/json" }), async (req, res)
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
-  if (event.type === "checkout.session.completed") {
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const session = event.data.object;
-    const orderId = session.metadata.orderId;
+    const orderId = session.metadata?.orderId;
 
     try {
-      await markOrderPaid(orderId);
+      if (orderId && session.payment_status === "paid") await markOrderPaid(orderId);
     } catch (err) {
       console.error("Erro ao processar webhook de sucesso:", err);
     }
@@ -82,7 +83,7 @@ const INSTANT_GEN_IP_WINDOW_MS =
     : 2 * 60 * 60 * 1000;
 
 const prices = {
-  essencial: 1900,
+  essencial: INSTANT_PRICE_CENTS,
   "mais-escolhido": 6900,
   premium: 7900,
 };
@@ -844,6 +845,7 @@ async function sendOrderEmail(order) {
     <p><strong>ID:</strong> ${escapeHtml(order.id)}</p>
     <p><strong>Plano:</strong> ${escapeHtml(order.plano)}</p>
     <p><strong>Valor:</strong> R$ ${(order.valorCentavos / 100).toFixed(2).replace(".", ",")}</p>
+    ${order.cupom ? `<p><strong>Cupom:</strong> ${escapeHtml(order.cupom)}</p>` : ""}
     <hr />
     <p><strong>Nome:</strong> ${escapeHtml(order.cliente.nome)}</p>
     <p><strong>WhatsApp:</strong> ${escapeHtml(order.cliente.whatsapp)}</p>
@@ -973,7 +975,11 @@ app.post("/create-checkout", async (req, res) => {
   }
 });
 
-/** Checkout apenas para fluxo instantâneo (gerador IA + R$ 19); exige música já gerada no servidor */
+app.get("/api/presente-natal", (req, res) => {
+  res.set("Cache-Control", "no-store").json(christmasGift(req.query.abrir === "1"));
+});
+
+/** Checkout apenas para fluxo instantâneo, com música já gerada no servidor. */
 app.post("/create-checkout-session", async (req, res) => {
   if (!stripe) {
     return res.status(503).json({ error: "Pagamentos indisponíveis." });
@@ -1024,10 +1030,12 @@ app.post("/create-checkout-session", async (req, res) => {
       : `${successTarget}?session_id={CHECKOUT_SESSION_ID}`;
     const cancelTarget = `${originBase}/cancelado.html`;
 
+    const price = instantPrice(req.body?.cupom);
+    if (price.error) return res.status(400).json(price);
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card"],
       mode: "payment",
-      allow_promotion_codes: true,
+      integration_identifier: "hmusical-download-isyhykhb",
+      allow_promotion_codes: !price.cupom,
       customer_email: clientEmail,
       line_items: [
         {
@@ -1039,15 +1047,16 @@ app.post("/create-checkout-session", async (req, res) => {
                   ? ` · 2 versões MP3`
                   : ` · MP3`
               }`,
+              ...(price.cupom && { description: `Cupom ${price.cupom} aplicado` }),
             },
-            unit_amount: prices[pacote],
+            unit_amount: price.valorCentavos,
           },
           quantity: 1,
         },
       ],
       success_url: successUrl,
       cancel_url: cancelTarget,
-      metadata: { orderId },
+      metadata: { orderId, ...(price.cupom && { cupom: price.cupom }) },
     });
 
     const order = {
@@ -1059,7 +1068,7 @@ app.post("/create-checkout-session", async (req, res) => {
       tipoPedido: "instantaneo",
       pacote,
       plano: planNames[pacote],
-      valorCentavos: prices[pacote],
+      ...price,
       cliente: {
         nome: cleanText(clientData.nome) || "Cliente",
         whatsapp: cleanText(clientData.whatsapp),
@@ -1084,7 +1093,7 @@ app.post("/create-checkout-session", async (req, res) => {
 
     await saveOrder(order);
 
-    res.json({ url: session.url, orderId });
+    res.json({ url: session.url, orderId, valorCentavos: price.valorCentavos });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Erro ao criar sessão de pagamento." });
@@ -1116,7 +1125,8 @@ app.post("/api/create-pix-charge", async (req, res) => {
   const { songId, disk, resolvedFullUrl, resolvedSecondUrl, titleFromDisk } = resolved;
   const pacote = "essencial";
   const orderId = randomUUID();
-  const amountReais = prices[pacote] / 100;
+  const price = instantPrice(req.body?.cupom);
+  if (price.error) return res.status(400).json(price);
   const description =
     resolvedSecondUrl && resolvedSecondUrl !== resolvedFullUrl
       ? `${planNames[pacote]} · 2 versões MP3`
@@ -1125,8 +1135,8 @@ app.post("/api/create-pix-charge", async (req, res) => {
   try {
     const mpPayment = await createMercadoPagoPixPayment({
       orderId,
-      amountReais,
-      description,
+      amountReais: price.valorCentavos / 100,
+      description: price.cupom ? `${description} · Cupom ${price.cupom}` : description,
       payerEmail: clientEmail,
     });
 
@@ -1147,7 +1157,7 @@ app.post("/api/create-pix-charge", async (req, res) => {
       tipoPedido: "instantaneo",
       pacote,
       plano: planNames[pacote],
-      valorCentavos: prices[pacote],
+      ...price,
       cliente: {
         nome: cleanText(clientData.nome) || "Cliente",
         whatsapp: cleanText(clientData.whatsapp),
@@ -1175,6 +1185,7 @@ app.post("/api/create-pix-charge", async (req, res) => {
     res.json({
       orderId,
       paymentId: String(mpPayment.id),
+      valorCentavos: price.valorCentavos,
       qrCodeBase64,
       copiaCola,
       expiresAt: mpPayment.date_of_expiration || null,
