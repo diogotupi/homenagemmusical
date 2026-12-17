@@ -5,15 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pedido recebido | História Musical</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="/medicao.css" />
+    <meta name="referrer" content="no-referrer" />
   </head>
   <body>
     <main class="contact status-page">
       <div class="contact-copy">
-        <p class="section-kicker">Pagamento confirmado</p>
-        <h1>Recebemos seu pedido.</h1>
-        <p>Agora vamos organizar sua história e iniciar a criação da música.</p>
+        <p class="section-kicker">História Musical</p>
+        <h1 role="status" id="confirmation">Verificando o pagamento…</h1>
+        <p id="details"></p>
         <a class="button primary" href="/">Voltar para o site</a>
+        <button type="button" data-cookie-settings>Preferências de cookies</button>
       </div>
     </main>
+    <script src="/medicao.js"></script>
+    <script>
+      (async () => {
+        const status = document.getElementById('confirmation');
+        const details = document.getElementById('details');
+        const session = new URLSearchParams(location.search).get('session_id') || history.state?.session;
+        try {
+          if (!session) throw new Error();
+          const res = await fetch('/api/checkout-confirmation?session_id=' + encodeURIComponent(session), {cache: 'no-store'});
+          const result = await res.json();
+          if (!res.ok || !result.paid) throw new Error();
+          status.textContent = 'Pagamento confirmado';
+          details.textContent = 'Recebemos seu pedido. Agora vamos organizar sua história e iniciar a criação da música.';
+          window.hmPixel?.purchase(result.purchase);
+        } catch {
+          status.textContent = 'Confira seu pedido';
+          details.textContent = 'Não conseguimos confirmar o pagamento agora. Se já pagou, confira seu e-mail ou escreva para contato@hmusical.com.br antes de tentar outra compra.';
+        }
+      })();
+    </script>
   </body>
 </html>

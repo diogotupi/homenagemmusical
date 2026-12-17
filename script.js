@@ -64,6 +64,7 @@ function showPlanPage(plan) {
 
   page.hidden = false;
   page.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.hmPixel?.checkout(plan);
 }
 
 document.querySelectorAll(".plan-select").forEach((button) => {

@@ -9,6 +9,7 @@ import { fileURLToPath } from "url";
 import { mkdir, writeFile, readFile } from "fs/promises";
 import fileUpload from "express-fileupload";
 import { INSTANT_PRICE_CENTS, christmasGift, instantPrice } from "./instant-pricing.js";
+import { pixConfirmation, purchaseEvent } from "./purchase-event.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -43,7 +44,12 @@ app.post("/webhook", express.raw({ type: "application/json" }), async (req, res)
     const orderId = session.metadata?.orderId;
 
     try {
-      if (orderId && session.payment_status === "paid") await markOrderPaid(orderId);
+      if (orderId && session.payment_status === "paid") {
+        await markOrderPaid(orderId, {
+          valorPagoCentavos: session.amount_total,
+          testPayment: session.livemode === false,
+        });
+      }
     } catch (err) {
       console.error("Erro ao processar webhook de sucesso:", err);
     }
@@ -933,7 +939,7 @@ app.post("/create-checkout", async (req, res) => {
           quantity: 1
         }
       ],
-      success_url: req.body.redirectUrl || `${siteUrl}/sucesso.html`,
+      success_url: req.body.redirectUrl || `${siteUrl}/sucesso.html?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/cancelado.html`,
       metadata: {
         orderId,
@@ -1204,6 +1210,7 @@ app.post("/api/create-pix-charge", async (req, res) => {
 });
 
 app.get("/api/pix-status/:orderId", async (req, res) => {
+  res.set("Cache-Control", "no-store");
   const orderId = cleanText(req.params.orderId);
   if (!orderId) {
     return res.status(400).json({ error: "Pedido inválido.", status: "failed" });
@@ -1215,7 +1222,7 @@ app.get("/api/pix-status/:orderId", async (req, res) => {
       return res.status(404).json({ error: "Pedido não encontrado.", status: "failed" });
     }
     if (order.status === "pago") {
-      return res.json({ status: "paid", orderId });
+      return res.json({ status: "paid", orderId, purchase: purchaseEvent(order) });
     }
 
     const paymentId = cleanText(String(order.mercadopagoPaymentId || ""));
@@ -1230,11 +1237,8 @@ app.get("/api/pix-status/:orderId", async (req, res) => {
 
     const pixStatus = mapMpStatusToPixStatus(mpPayment.status);
     if (pixStatus === "paid") {
-      await markOrderPaid(orderId, {
-        mercadopagoPaymentId: String(mpPayment.id),
-        paymentMethod: "pix",
-      });
-      return res.json({ status: "paid", orderId });
+      const paid = await markOrderPaid(orderId, pixConfirmation(mpPayment));
+      return res.json({ status: "paid", orderId, purchase: purchaseEvent(paid?.order) });
     }
 
     return res.json({ status: pixStatus, orderId });
@@ -1273,10 +1277,7 @@ app.post("/webhook/mercadopago", express.json(), async (req, res) => {
 
     const orderId = cleanText(String(mpPayment.external_reference || ""));
     if (orderId) {
-      await markOrderPaid(orderId, {
-        mercadopagoPaymentId: String(mpPayment.id),
-        paymentMethod: "pix",
-      });
+      await markOrderPaid(orderId, pixConfirmation(mpPayment));
     }
   } catch (err) {
     console.error("webhook/mercadopago:", err);
@@ -1284,12 +1285,33 @@ app.post("/webhook/mercadopago", express.json(), async (req, res) => {
   res.status(200).json({ received: true });
 });
 
+// Os pacotes especiais também passam pelo Stripe, mas não têm download instantâneo.
+app.get("/api/checkout-confirmation", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const id = cleanText(req.query.session_id);
+  if (!stripe || !/^cs_(live|test)_[a-zA-Z0-9_]+$/.test(id)) {
+    return res.status(400).json({ paid: false });
+  }
+  try {
+    const session = await stripe.checkout.sessions.retrieve(id);
+    const order = session.metadata?.orderId && await loadOrderById(session.metadata.orderId);
+    if (!order || order.stripeSessionId !== id || session.payment_status !== "paid") {
+      return res.status(403).json({ paid: false });
+    }
+    res.json({ paid: true, purchase: purchaseEvent(order, session) });
+  } catch {
+    res.status(502).json({ paid: false });
+  }
+});
+
 app.get("/api/instant-paid-download", async (req, res) => {
+  res.set("Cache-Control", "no-store");
   const sessionId = typeof req.query.session_id === "string" ? req.query.session_id.trim() : "";
   const orderIdQ = typeof req.query.order_id === "string" ? req.query.order_id.trim() : "";
 
   try {
     let order = null;
+    let session = null;
 
     if (orderIdQ) {
       order = await loadOrderById(orderIdQ);
@@ -1301,10 +1323,7 @@ app.get("/api/instant-paid-download", async (req, res) => {
         if (paymentId) {
           const mpPayment = await fetchMercadoPagoPayment(paymentId);
           if (mpPayment && mapMpStatusToPixStatus(mpPayment.status) === "paid") {
-            const marked = await markOrderPaid(orderIdQ, {
-              mercadopagoPaymentId: String(mpPayment.id),
-              paymentMethod: "pix",
-            });
+            const marked = await markOrderPaid(orderIdQ, pixConfirmation(mpPayment));
             order = marked?.order || order;
           }
         }
@@ -1316,7 +1335,7 @@ app.get("/api/instant-paid-download", async (req, res) => {
       if (!stripe) {
         return res.status(400).json({ error: "Sessão inválida." });
       }
-      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      session = await stripe.checkout.sessions.retrieve(sessionId);
       if (session.payment_status !== "paid") {
         return res.status(403).json({ error: "Pagamento ainda não confirmado." });
       }
@@ -1336,7 +1355,7 @@ app.get("/api/instant-paid-download", async (req, res) => {
     if (result.error) {
       return res.status(result.status || 404).json({ error: result.error });
     }
-    res.json(result.body);
+    res.json({ ...result.body, purchase: purchaseEvent(order, session) });
   } catch (err) {
     console.error("instant-paid-download:", err);
     res.status(500).json({ error: "Não foi possível validar o pagamento." });

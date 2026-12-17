@@ -11,6 +11,7 @@
   <link rel="preload" href="assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="landing.css?v=natal-2026" />
+  <link rel="stylesheet" href="/medicao.css" />
 </head>
 
 <body class="landing-page" id="inicio">
@@ -302,6 +303,7 @@
     <a class="brand" href="#inicio"><img src="favicon.svg" width="28" height="28" alt="" />História Musical</a>
     <a href="termos.html">Termos e condições</a>
     <a href="termos.html#privacidade">Privacidade</a>
+    <button type="button" data-cookie-settings>Preferências de cookies</button>
   </footer>
 
   <dialog id="howItWorks" aria-labelledby="how-title">
@@ -345,6 +347,7 @@
     </form>
   </dialog>
 
+  <script src="/medicao.js"></script>
   <script>
     (function () {
       const aiForm = document.getElementById('aiGeneratorForm');
@@ -745,6 +748,7 @@
         showBuyButton();
         if (scroll) aiResult.scrollIntoView({ block: 'nearest' });
         saveLastSong(data);
+        if (scroll && list.length) window.hmPixel?.preview();
       }
 
       async function fetchInstantStatus(songId, taskId) {
@@ -1190,8 +1194,9 @@
                 cache: 'no-store',
               });
               const st = await stRes.json().catch(() => ({}));
-              if (st.status === 'paid') {
+              if (stRes.ok && st.status === 'paid') {
                 showPixPaidSuccess(data.orderId);
+                window.hmPixel?.purchase(st.purchase);
                 return;
               }
               if (st.status === 'expired' || st.status === 'failed') {
@@ -1221,6 +1226,7 @@
           return;
         }
         showEmailStep();
+        window.hmPixel?.checkout(currentSong.songId, gift?.valorCentavos ?? 1900);
       };
 
       if (btnPayEmailBack) btnPayEmailBack.onclick = () => showBuyButton();

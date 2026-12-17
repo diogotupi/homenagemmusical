@@ -6,6 +6,8 @@
     <title>Download da sua música | História Musical</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="landing.css">
+    <link rel="stylesheet" href="/medicao.css">
+    <meta name="referrer" content="no-referrer">
 </head>
 <body>
   <header class="site-header">
@@ -27,13 +29,15 @@
             </div>
         </div>
         <p>Precisa de ajuda? <a href="mailto:contato@hmusical.com.br">Fale com a gente</a>.</p>
+        <button type="button" data-cookie-settings>Preferências de cookies</button>
     </main>
 
+    <script src="/medicao.js"></script>
     <script>
         (async () => {
             const params = new URLSearchParams(window.location.search);
-            const sessionId = params.get('session_id');
-            const orderId = params.get('order_id');
+            const sessionId = params.get('session_id') || history.state?.session;
+            const orderId = params.get('order_id') || history.state?.order;
 
             const status = document.getElementById('orderStatus');
             const row = document.getElementById('downloadsRow');
@@ -57,6 +61,7 @@
 
             status.textContent = 'Pagamento confirmado';
             document.getElementById('paidContent').hidden = false;
+            window.hmPixel?.purchase(songData.purchase);
             songData.tracks.forEach((t, idx) => {
                 if (!t.url) return;
                 const a = document.createElement('a');
