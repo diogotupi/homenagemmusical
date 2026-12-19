@@ -7,6 +7,28 @@
   const officialSite = ['hmusical.com.br', 'www.hmusical.com.br'].includes(location.hostname);
   const preferencesOnly = location.pathname === '/termos.html';
   const checkoutKeys = new Set();
+  const originKey = 'hm:origem:v1';
+
+  // Guarda de onde a visita veio (UTMs do anúncio, clique da Meta ou site de origem)
+  // só nesta aba, para ir junto com o pedido. Funciona mesmo sem aceitar os cookies,
+  // porque não usa o Pixel nem envia nada a terceiros.
+  (function captureOrigin() {
+    const query = new URLSearchParams(location.search);
+    const part = key => (query.get(key) || '').replace(/[^\p{L}\p{N} ._|:()+-]/gu, '').slice(0, 80);
+    const utm = ['utm_source', 'utm_campaign', 'utm_content'].map(part).filter(Boolean);
+    let origin = '';
+    if (utm.length) origin = utm.join(' | ');
+    else if (query.has('fbclid')) origin = 'Meta (clique em anúncio ou link, sem UTM)';
+    else if (document.referrer) {
+      try {
+        const host = new URL(document.referrer).hostname;
+        if (host && !/(^|\.)hmusical\.com\.br$/.test(host)) origin = 'Link de ' + host;
+      } catch { /* Referência inválida. */ }
+    }
+    if (origin) {
+      try { sessionStorage.setItem(originKey, origin); } catch { /* Navegação privada. */ }
+    }
+  })();
   const sent = new Set();
   let consent = false;
   let started = false;
@@ -38,9 +60,8 @@
     '<div><button type="button" data-choice="no">Recusar</button>',
     '<button type="button" data-choice="yes">Aceitar</button></div>',
   ].join('');
-  const generator = document.querySelector('.generator-stage');
-  if (generator) generator.after(panel);
-  else document.body.append(panel);
+  // Fica fixo no rodapé da tela até a pessoa escolher, para não passar despercebido.
+  document.body.append(panel);
   const settings = document.querySelector('[data-cookie-settings]');
   settings?.addEventListener('click', () => {
     document.body.append(panel);
@@ -96,7 +117,7 @@
     button.onclick = () => {
       write(consentKey, button.dataset.choice);
       choose(button.dataset.choice);
-      if (!generator || panel.parentNode === document.body) settings?.focus({ preventScroll: true });
+      settings?.focus({ preventScroll: true });
     };
   });
   window.addEventListener('storage', e => {
@@ -112,6 +133,9 @@
   }
 
   window.hmPixel = {
+    origem() {
+      try { return sessionStorage.getItem(originKey) || ''; } catch { return ''; }
+    },
     preview() {
       track('ViewContent', { content_name: 'Prévia musical' });
     },

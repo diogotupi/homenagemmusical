@@ -1070,6 +1070,7 @@
         return {
           plan: 'essencial',
           cupom: gift?.cupom || '',
+          origem: window.hmPixel?.origem?.() || '',
           clientData: {
             nome: 'Cliente',
             email: checkoutEmail,

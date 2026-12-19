@@ -10,6 +10,7 @@ import { mkdir, writeFile, readFile } from "fs/promises";
 import fileUpload from "express-fileupload";
 import { INSTANT_PRICE_CENTS, christmasGift, instantPrice } from "./instant-pricing.js";
 import { pixConfirmation, purchaseEvent } from "./purchase-event.js";
+import { cleanOrigin } from "./origem.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -852,6 +853,7 @@ async function sendOrderEmail(order) {
     <p><strong>Plano:</strong> ${escapeHtml(order.plano)}</p>
     <p><strong>Valor:</strong> R$ ${(order.valorCentavos / 100).toFixed(2).replace(".", ",")}</p>
     ${order.cupom ? `<p><strong>Cupom:</strong> ${escapeHtml(order.cupom)}</p>` : ""}
+    <p><strong>Origem:</strong> ${escapeHtml(order.origem || "não identificada (acesso direto ou sem marcação)")}</p>
     <hr />
     <p><strong>Nome:</strong> ${escapeHtml(order.cliente.nome)}</p>
     <p><strong>WhatsApp:</strong> ${escapeHtml(order.cliente.whatsapp)}</p>
@@ -1075,6 +1077,7 @@ app.post("/create-checkout-session", async (req, res) => {
       pacote,
       plano: planNames[pacote],
       ...price,
+      origem: cleanOrigin(req.body?.origem),
       cliente: {
         nome: cleanText(clientData.nome) || "Cliente",
         whatsapp: cleanText(clientData.whatsapp),
@@ -1164,6 +1167,7 @@ app.post("/api/create-pix-charge", async (req, res) => {
       pacote,
       plano: planNames[pacote],
       ...price,
+      origem: cleanOrigin(req.body?.origem),
       cliente: {
         nome: cleanText(clientData.nome) || "Cliente",
         whatsapp: cleanText(clientData.whatsapp),

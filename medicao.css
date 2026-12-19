@@ -1,14 +1,16 @@
 .hm-cookies[hidden] { display: none; }
 .hm-cookies {
   box-sizing: border-box;
-  position: sticky;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: max(12px, env(safe-area-inset-bottom));
-  z-index: 30;
+  z-index: 1000;
   display: flex;
   align-items: center;
   gap: 18px;
   width: min(790px, 100% - 24px);
-  margin: 0 auto 12px;
+  margin: 0;
   padding: 14px 18px;
   border: 1px solid #c8d9d1;
   border-radius: 18px;
